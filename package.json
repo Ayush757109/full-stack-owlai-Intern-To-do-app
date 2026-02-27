@@ -1,0 +1,16 @@
+{
+  "name": "mern-todo-app",
+  "version": "1.0.0",
+  "description": "Full Stack MERN Todo Application with complete CRUD",
+  "scripts": {
+    "install:backend": "cd backend && npm install",
+    "install:all": "npm run install:backend",
+    "start:backend": "cd backend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "start:frontend": "cd frontend && npx serve . -p 3000",
+    "start": "npm run dev:backend"
+  },
+  "keywords": ["mern", "todo", "fullstack", "mongodb", "express", "react", "node"],
+  "author": "MERN Todo App",
+  "license": "MIT"
+}

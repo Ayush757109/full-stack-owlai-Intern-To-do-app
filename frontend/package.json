@@ -1,0 +1,10 @@
+{
+  "name": "mern-todo-frontend",
+  "version": "1.0.0",
+  "description": "MERN Stack Todo App Frontend",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "dev": "npx live-server --port=3000"
+  }
+}

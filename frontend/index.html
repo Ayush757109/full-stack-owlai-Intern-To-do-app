@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — MERN Todo App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/styles/main.css" />
+</head>
+<body>
+  <!-- ─── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">✓</div>
+        <span class="brand-name">TaskFlow</span>
+      </div>
+      <div class="header-actions">
+        <div class="connection-status" id="connectionStatus">
+          <span class="status-dot"></span>
+          <span class="status-text">Connecting...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Main ──────────────────────────────────────────────────────────── -->
+  <main class="main">
+    <!-- Stats Bar -->
+    <section class="stats-section">
+      <div class="stat-card" id="statTotal">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+      <div class="stat-card pending" id="statPending">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card progress" id="statProgress">
+        <div class="stat-number">0</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-card completed" id="statCompleted">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls-section">
+      <div class="search-bar">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search tasks..." autocomplete="off" />
+      </div>
+      <div class="filter-group">
+        <select id="filterStatus" class="filter-select">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="in-progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="filterPriority" class="filter-select">
+          <option value="">All Priority</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="sortBy" class="filter-select">
+          <option value="createdAt">Newest First</option>
+          <option value="dueDate">Due Date</option>
+          <option value="priority">Priority</option>
+          <option value="title">Title</option>
+        </select>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-danger btn-sm" id="clearCompletedBtn" onclick="clearCompleted()">
+          🗑 Clear Completed
+        </button>
+        <button class="btn btn-primary" onclick="openModal()">
+          + Add Task
+        </button>
+      </div>
+    </section>
+
+    <!-- Task Board -->
+    <section class="board-section">
+      <div class="board-column" id="col-pending">
+        <div class="column-header">
+          <span class="column-dot pending"></span>
+          <h3>Pending</h3>
+          <span class="column-count" id="count-pending">0</span>
+        </div>
+        <div class="task-list" id="list-pending">
+          <div class="empty-state" id="empty-pending">No pending tasks 🎉</div>
+        </div>
+      </div>
+      <div class="board-column" id="col-progress">
+        <div class="column-header">
+          <span class="column-dot progress"></span>
+          <h3>In Progress</h3>
+          <span class="column-count" id="count-progress">0</span>
+        </div>
+        <div class="task-list" id="list-progress">
+          <div class="empty-state" id="empty-progress">Nothing in progress</div>
+        </div>
+      </div>
+      <div class="board-column" id="col-completed">
+        <div class="column-header">
+          <span class="column-dot completed"></span>
+          <h3>Completed</h3>
+          <span class="column-count" id="count-completed">0</span>
+        </div>
+        <div class="task-list" id="list-completed">
+          <div class="empty-state" id="empty-completed">No completed tasks yet</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─── Modal ──────────────────────────────────────────────────────────── -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Task</h2>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <form class="modal-form" id="taskForm" onsubmit="submitTask(event)">
+        <input type="hidden" id="taskId" />
+
+        <div class="form-group">
+          <label for="taskTitle">Title <span class="required">*</span></label>
+          <input type="text" id="taskTitle" placeholder="What needs to be done?" maxlength="200" required />
+          <span class="char-count" id="titleCount">0/200</span>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDesc">Description</label>
+          <textarea id="taskDesc" placeholder="Add more details..." rows="3" maxlength="1000"></textarea>
+          <span class="char-count" id="descCount">0/1000</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskStatus">Status</label>
+            <select id="taskStatus">
+              <option value="pending">Pending</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDueDate">Due Date</label>
+          <input type="date" id="taskDueDate" />
+        </div>
+
+        <div class="form-group">
+          <label for="taskTags">Tags (comma separated)</label>
+          <input type="text" id="taskTags" placeholder="design, frontend, urgent..." />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── Toast ──────────────────────────────────────────────────────────── -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ─── Confirm Dialog ─────────────────────────────────────────────────── -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-dialog">
+      <div class="confirm-icon">⚠️</div>
+      <h3 id="confirmTitle">Delete Task?</h3>
+      <p id="confirmMessage">This action cannot be undone.</p>
+      <div class="confirm-buttons">
+        <button class="btn btn-secondary" onclick="cancelConfirm()">Cancel</button>
+        <button class="btn btn-danger" id="confirmBtn" onclick="executeConfirm()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/services/api.js"></script>
+  <script src="src/components/toast.js"></script>
+  <script src="src/components/modal.js"></script>
+  <script src="src/components/taskCard.js"></script>
+  <script src="src/pages/app.js"></script>
+</body>
+</html>
